@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+! .env.example
+artifacts/
+cache/
+deployments/aevum.json
+__pycache__/
+judge/verdicts/
+typechain-types/
+coverage/
+coverage.json
+.DS_Store

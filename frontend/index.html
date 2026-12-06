@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milestone Escrow — Aevum Builder Challenge #1</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>Milestone Escrow</h1>
+  <p class="tagline">Crowdfunding where backers only pay for milestones that are
+  actually delivered — verified by an AI judge, enforced on-chain.</p>
+  <p class="net">Aevum Testnet (chain 44005) &middot; tUSD8 test stablecoin only
+  &middot; Testnet only — no real money.</p>
+</header>
+
+<main>
+  <!-- Connection / config -->
+  <section class="panel" id="panel-connect">
+    <h2>1. Connect</h2>
+    <div class="field">
+      <label for="rpcUrl">RPC URL</label>
+      <input id="rpcUrl" type="text" value="https://rpc-test.qday.info">
+    </div>
+    <div class="field">
+      <label for="contractAddress">Escrow contract address</label>
+      <input id="contractAddress" type="text"
+             value="0x0000000000000000000000000000000000000000">
+      <p class="hint">Fill in after deploy. Until then, reads show
+      “contract not set” — the page still works.</p>
+    </div>
+    <div class="field">
+      <label for="tokenAddress">tUSD8 token address (6 decimals)</label>
+      <input id="tokenAddress" type="text"
+             value="0x456569838f1d43009A91ebA4263147Afd7233483">
+    </div>
+    <div class="row">
+      <button id="btnConnect">Connect wallet</button>
+      <button id="btnReadOnly" class="secondary">Use read-only mode</button>
+    </div>
+    <p id="walletStatus" class="status">Not connected. You can browse and
+    prepare everything below without a wallet — connect only to send a
+    transaction.</p>
+  </section>
+
+  <!-- Demo campaign -->
+  <section class="panel" id="panel-demo">
+    <h2>Demo campaign</h2>
+    <p><strong>Community solar lanterns — Milestone 1: 50 lanterns
+    delivered</strong></p>
+    <p>Goal: <strong>5 tUSD8</strong>. Brief: “Deliver 50 solar lanterns to
+    the community centre in Kigali, with photos and serial numbers for each
+    lantern.”</p>
+    <button id="btnDemo" class="secondary">Load demo campaign into the
+    create form</button>
+  </section>
+
+  <!-- Create campaign -->
+  <section class="panel" id="panel-create">
+    <h2>2. Create a campaign</h2>
+    <div class="field">
+      <label for="createTitle">Title</label>
+      <input id="createTitle" type="text"
+             placeholder="Community solar lanterns — Milestone 1">
+    </div>
+    <div class="field">
+      <label for="createBrief">Milestone brief (what the judge checks)</label>
+      <textarea id="createBrief" rows="3"
+        placeholder="Deliver 50 solar lanterns to the community centre in Kigali, with photos and serial numbers for each lantern."></textarea>
+    </div>
+    <div class="field">
+      <label for="createGoal">Goal (tUSD8)</label>
+      <input id="createGoal" type="number" min="0" step="0.000001" value="5">
+    </div>
+    <div class="field">
+      <label for="createDeadline">Deadline (days from now)</label>
+      <input id="createDeadline" type="number" min="1" value="30">
+    </div>
+    <button id="btnCreate" disabled>Create campaign (needs wallet)</button>
+    <p class="tx" id="createTx"></p>
+  </section>
+
+  <!-- Back -->
+  <section class="panel" id="panel-back">
+    <h2>3. Back a campaign (lock tUSD8)</h2>
+    <div class="field">
+      <label for="backCampaignId">Campaign ID</label>
+      <input id="backCampaignId" type="number" min="0" value="0">
+    </div>
+    <div class="field">
+      <label for="backAmount">Amount (tUSD8)</label>
+      <input id="backAmount" type="number" min="0" step="0.000001" value="5">
+    </div>
+    <p class="hint">Backing is two transactions: first <code>approve</code>
+    the escrow to spend your tUSD8, then <code>back</code> locks it in the
+    campaign.</p>
+    <div class="row">
+      <button id="btnApprove" disabled>1. Approve tUSD8</button>
+      <button id="btnBack" disabled>2. Back campaign</button>
+    </div>
+    <p class="tx" id="backTx"></p>
+  </section>
+
+  <!-- Submit milestone -->
+  <section class="panel" id="panel-submit">
+    <h2>4. Submit milestone proof</h2>
+    <div class="field">
+      <label for="submitCampaignId">Campaign ID</label>
+      <input id="submitCampaignId" type="number" min="0" value="0">
+    </div>
+    <div class="field">
+      <label for="proofText">Proof text (what was delivered, quantities,
+      serial numbers, links)</label>
+      <textarea id="proofText" rows="4"
+        placeholder="Delivered 50 solar lanterns to the community centre in Kigali. Photos attached for all 50 lanterns, serial numbers LAN-001 to LAN-050 recorded at handover."></textarea>
+    </div>
+    <div class="row">
+      <button id="btnHash" class="secondary">Compute SHA-256</button>
+      <button id="btnSubmit" disabled>Submit milestone on-chain</button>
+    </div>
+    <p id="proofHash" class="hash">SHA-256: not computed yet. This hash is
+    stored on-chain as <code>evidenceHash</code> and must match the hash the
+    judge saw.</p>
+    <p class="tx" id="submitTx"></p>
+  </section>
+
+  <!-- Judge verdict -->
+  <section class="panel" id="panel-judge">
+    <h2>5. Judge verdict</h2>
+    <p>The off-chain judge (<code>judge/judge.py</code>, Gemini) verifies the
+    proof against the brief. The judge oracle — not this page — submits the
+    verdict on-chain with <code>submitVerdict</code>. Paste a verdict JSON
+    here to preview exactly what will be submitted.</p>
+    <div class="field">
+      <label for="verdictJson">Verdict JSON (from <code>judge.py --out
+      verdict.json</code>)</label>
+      <textarea id="verdictJson" rows="6"
+        placeholder='{"verdict": "APPROVED", "confidence": 0.93, "releaseBps": 10000, ...}'></textarea>
+    </div>
+    <button id="btnPreviewVerdict" class="secondary">Preview
+    submitVerdict arguments</button>
+    <div id="verdictPreview" class="verdict"></div>
+    <p class="hint">Contract gates: APPROVED needs confidence ≥ 80%
+    (8000 bps); REJECTED refunds backers; NEEDS_REVIEW locks the funds for
+    a human reviewer.</p>
+  </section>
+
+  <!-- Campaign status -->
+  <section class="panel" id="panel-status">
+    <h2>6. Campaign status</h2>
+    <div class="field">
+      <label for="statusCampaignId">Campaign ID</label>
+      <input id="statusCampaignId" type="number" min="0" value="0">
+    </div>
+    <button id="btnStatus" class="secondary">Load campaign</button>
+    <div id="campaignStatus" class="verdict">
+      No campaign loaded.
+    </div>
+    <h3>Human review / refunds</h3>
+    <p>If a verdict is NEEDS_REVIEW, the campaign owner resolves it
+    (<code>resolveLocked</code> — release or refund). If REJECTED, backers
+    claim refunds with <code>claimRefund</code> — which also covers the
+    unreleased remainder after a partial release, and a campaign whose
+    funding deadline passed below goal.</p>
+    <div class="row">
+      <button id="btnResolveRelease" disabled>Owner: release locked
+      tranche</button>
+      <button id="btnResolveRefund" disabled>Owner: refund locked
+      tranche</button>
+      <button id="btnClaimRefund" disabled>Claim my refund</button>
+    </div>
+    <p class="tx" id="resolveTx"></p>
+  </section>
+
+  <section class="panel" id="panel-links">
+    <h2>Links</h2>
+    <ul>
+      <li>Explorer: <a href="https://explorer-test.qday.info"
+        target="_blank" rel="noopener">explorer-test.qday.info</a></li>
+      <li>RPC: <code>https://rpc-test.qday.info</code> (chain 44005)</li>
+      <li>tUSD8: <code>0x456569838f1d43009A91ebA4263147Afd7233483</code></li>
+    </ul>
+    <p class="hint">Every transaction hash shown above links to the
+    explorer. Note: explorer verification is reported as not working on
+    Aevum (see README) — if an explorer link fails to load, verify the
+    transaction by its hash against the RPC instead.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Milestone Escrow — Aevum Builder Challenge #1 (QDay). Testnet only,
+  test tokens only. The Gemini judge is advisory; the contract enforces
+  the release gates.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
