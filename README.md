@@ -220,6 +220,28 @@ python3 -m http.server --directory frontend 8000
 - **Chain:** Aevum Testnet (chain 44005), tUSD8 test stablecoin
   (6 decimals).
 
+## Starter-kit alignment
+
+Built to the official Aevum starter-kit rules
+([starter-kit docs](https://aevum-starter-kit.vercel.app/docs)):
+
+- All contracts and payments run on Aevum Testnet (chain 44005),
+  in tUSD8 only. No settlement on any other chain.
+- Contracts are compiled for the Shanghai EVM (`evm_version`
+  `shanghai` in `hardhat.config.js`); no Cancun-only opcodes.
+- **No ERC-8004 claim.** The starter-kit docs state QDay's
+  ERC-8004 registry is still in internal testing and is not open
+  for this challenge, so this project does not use or claim it.
+  Payee identity is checked by the contract gates and the
+  evidence hash, not by a registry.
+- **Explorer verification is not working on Aevum yet** (per the
+  starter-kit docs), so this README gives the contract address,
+  explorer links, transaction hashes, and the exact deployed
+  commit instead of relying on a verified contract.
+- Original code, not copied from the starter kit. The kit is MIT
+  licensed and boilerplate use is allowed; this repo reuses no
+  starter-kit code, so no starter-kit credit is owed.
+
 ## Honest limits
 
 - **Testnet only.** All funds are tUSD8 test tokens on Aevum
