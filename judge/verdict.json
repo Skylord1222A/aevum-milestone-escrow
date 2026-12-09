@@ -1,0 +1,13 @@
+{
+  "confidence": 0.95,
+  "discrepancies": [],
+  "evidenceSha256": "b42680253242248dc16c84e0a2d0d101726829ef8866cd9d358553e2bfa077d3",
+  "reasons": [
+    "Delivered the exact requested quantity of 50 solar lanterns.",
+    "Delivery location matches the community centre in Kigali.",
+    "Provided serial numbers for all 50 lanterns (LAN-001 through LAN-050) as required.",
+    "Provided confirmation of photos and signed receipts by the centre coordinator."
+  ],
+  "releaseBps": 10000,
+  "verdict": "APPROVED"
+}
