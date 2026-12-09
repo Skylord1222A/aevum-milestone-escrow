@@ -1,0 +1,15 @@
+{
+  "confidence": 0.99,
+  "discrepancies": [
+    "Missing proof of 50 solar lanterns delivered to the community centre in Kigali.",
+    "Missing serial numbers for each lantern.",
+    "Missing photos of the delivered items."
+  ],
+  "evidenceSha256": "41f457eef1388203334ffdf973d03d56f9d32cfc7b8ec27728f88abf14031684",
+  "reasons": [
+    "The evidence fails to provide the required photos and serial numbers for each lantern.",
+    "The evidence is extremely vague and consists only of unsupported assertions."
+  ],
+  "releaseBps": 0,
+  "verdict": "REJECTED"
+}
