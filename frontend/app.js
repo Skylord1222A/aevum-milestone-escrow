@@ -345,7 +345,7 @@
         "creator   : " + c.creator + "\n" +
         "brief     : " + c.milestoneBrief + "\n" +
         "goal      : " + ethers.formatUnits(c.goal, TOKEN_DECIMALS) + " tUSD8\n" +
-        "locked    : " + ethers.formatUnits(c.totalLocked, TOKEN_DECIMALS) + " tUSD8\n" +
+        "locked    : " + ethers.formatUnits(c.totalLocked - c.releasedAmount, TOKEN_DECIMALS) + " tUSD8 (remaining)\n" +
         "released  : " + ethers.formatUnits(c.releasedAmount, TOKEN_DECIMALS) + " tUSD8\n" +
         "deadline  : " + new Date(Number(c.deadline) * 1000).toISOString() + "\n" +
         "status    : " + status + "\n" +
