@@ -1,0 +1,12 @@
+{
+  "confidence": 0.95,
+  "discrepancies": [
+    "Photos and serial numbers for each lantern are missing."
+  ],
+  "evidenceSha256": "6ce864aed5d1d120ce23b04448a450681ede4aac9eb78e62af788d33936997f4",
+  "reasons": [
+    "The evidence explicitly states that serial numbers and photos were not included in the submission, which violates explicit requirements in the milestone brief."
+  ],
+  "releaseBps": 0,
+  "verdict": "REJECTED"
+}
