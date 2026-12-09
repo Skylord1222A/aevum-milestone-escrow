@@ -25,8 +25,7 @@ judge (or `--mock` for the offline path). Frontend open at
 
 ### Setup (before the audience sees anything)
 
-1. Fill the contract address in the frontend (default placeholder
-   `0x0000…0000` until deploy).
+1. Contract address is already set in the frontend: `0x639f36b77427a847fe619F6Db58bF24Ace562997`
 2. Have three proof files ready:
    - `proof-honest.txt` — 50 lanterns, photos, serials LAN-001–050.
    - `proof-forged.txt` — same text with 40 lanterns.
