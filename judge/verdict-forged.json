@@ -1,0 +1,12 @@
+{
+  "confidence": 0.95,
+  "discrepancies": [
+    "Brief requires 50 solar lanterns, but evidence states only 40 solar lanterns were delivered."
+  ],
+  "evidenceSha256": "fbd6dd202283eb5448d216b86dbfb45f47bbbd0fd2a4185aafc25d50006e42dc",
+  "reasons": [
+    "The quantity of solar lanterns delivered does not match the brief requirement."
+  ],
+  "releaseBps": 0,
+  "verdict": "REJECTED"
+}
