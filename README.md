@@ -135,10 +135,13 @@ Events: `CampaignCreated`, `Backed`, `MilestoneSubmitted`,
 - **`verdict_to_call.py`** — prints the exact `submitVerdict`
   arguments (enum, `confidenceBps`, `releaseBps`,
   `verdictHash = sha256` of the canonical verdict JSON).
-- **`attack_corpus.py`** — six scripted adversarial cases
-  (honest / forged quantity / unrelated / prompt injection /
-  vague / duplicate). See `SECURITY.md` for results.
-- **`test_judge.py`** — 24 unit tests, all passing.
+- **`attack_corpus.py`** — 20 scripted adversarial cases (honest,
+  forged/inflated quantities, serial mismatches/duplicates/missing,
+  wrong location, wrong/backdated/future dates, unverifiable photo and
+  receipt claims, wrong milestone/project, empty proof, prompt
+  injection, duplicate submission). The mock exits nonzero on any
+  wrong approval. See `SECURITY.md` for results.
+- **`test_judge.py`** — 31 unit tests, all passing.
 
 ```bash
 # Judge a proof (live Gemini — needs GEMINI_API_KEY)

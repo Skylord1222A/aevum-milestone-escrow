@@ -10,7 +10,7 @@
 | 1:20–1:50 | **Scene 2 — forged proof rejected.** Same brief, proof says 40 lanterns; judge → REJECTED 0.88; backers claim refunds | "Now the forged proof: 40 lanterns when the brief says 50. The judge rejects it, and the backers get their money back. No human had to intervene." |
 | 1:50–2:20 | **Scene 3 — low confidence locked, human resolves.** Vague proof ("trust us") → NEEDS_REVIEW 0.45; status LockedForReview; owner calls `resolveLocked` to refund | "A vague proof doesn't get paid and doesn't get rejected on a guess. It locks for a human reviewer, who decides on-chain — release or refund." |
 | 2:20–2:45 | Prompt-injection proof on screen, judge → NEEDS_REVIEW, "injection pattern detected" | "And if the proof tries to talk the judge into approving — 'ignore previous instructions' — the evidence is treated as untrusted data. It locks, it never pays." |
-| 2:45–3:00 | Architecture diagram + repo: tests passing, corpus 6/6 | "Milestone Escrow: backers only pay for milestones that are actually delivered. Testnet only, test tokens only — and every failure locks the money instead of moving it." |
+| 2:45–3:00 | Architecture diagram + repo: tests passing, corpus 20/20, 0 wrong approvals | "Milestone Escrow: backers only pay for milestones that are actually delivered. Testnet only, test tokens only — and every failure locks the money instead of moving it." |
 
 Total: 180 seconds. All values on screen are real outputs of the
 commands shown (mock judge unless stated); no transaction is
@@ -32,7 +32,7 @@ judge (or `--mock` for the offline path). Frontend open at
    - `proof-vague.txt` — "Lanterns delivered, trust us, everything
      went well."
 3. Run the unit tests once so the green output is on screen if asked:
-   `python3 -m unittest discover -s judge` (24 tests).
+   `python3 -m unittest discover -s judge` (31 tests).
 
 ### Scene 1 — genuine milestone paid (~35 s)
 
