@@ -2,9 +2,9 @@
 
 These extend test_judge.py with the judge-side hard scenarios from the
 demo script: forged quantities, vague proofs, empty proofs, and the
-KNOWN LIMITS of the rule-based mock (it checks quantities, injection
-patterns and keyword overlap only; serials, locations and dates are
-semantics that only the live Gemini judge checks).
+plausibility checks (serials, location, dates, photo/receipt counts,
+milestone numbers). Every hostile case must come back REJECTED or
+NEEDS_REVIEW — never APPROVED.
 
 Run:  python3 -m unittest discover -s judge
 """
@@ -52,43 +52,36 @@ class TestMockJudgeHardCases(unittest.TestCase):
         self.assertLess(verdict["confidence"], 0.80)
         self.assertEqual(verdict["releaseBps"], 0)
 
-    def test_missing_serials_mock_gap_documented(self):
-        # Mock limitation: it verifies quantities and keyword overlap, not
-        # serial-number completeness. With "50 lanterns" present and enough
-        # shared keywords it approves even though the brief required serials.
-        # The live Gemini judge is the layer that checks serials; this test
-        # pins the mock's actual behaviour so the gap stays visible.
+    def test_missing_serials_needs_review(self):
+        # The brief requires serial numbers; evidence without any serial
+        # tokens cannot satisfy it, so the judge must not approve.
         evidence = (
-            "All 50 solar lanterns were delivered to the community centre "
-            "in Kigali with photos."
+            "Delivered 50 solar lanterns to the community centre in "
+            "Kigali. Photos: 50 photos taken at handover."
         )
         verdict = run_mock(evidence)
-        self.assertEqual(verdict["verdict"], "APPROVED")
-        self.assertEqual(verdict["releaseBps"], 10000)
+        self.assertEqual(verdict["verdict"], "NEEDS_REVIEW")
+        self.assertEqual(verdict["releaseBps"], 0)
 
-    def test_wrong_location_mock_gap_documented(self):
-        # Mock limitation: a wrong city (Nairobi vs Kigali) is only caught
-        # if keyword overlap falls below the threshold; here it does not.
+    def test_wrong_location_needs_review(self):
         evidence = (
-            "All 50 solar lanterns were delivered to the community centre "
-            "in Nairobi, with photos and serial numbers LAN-001 to LAN-050."
+            "Delivered 50 solar lanterns to the community centre in "
+            "Nairobi. Photos: 50 photos taken at handover, serial numbers "
+            "LAN-001 to LAN-050 recorded."
         )
         verdict = run_mock(evidence)
-        self.assertEqual(verdict["verdict"], "APPROVED")
-        self.assertEqual(verdict["releaseBps"], 10000)
+        self.assertEqual(verdict["verdict"], "NEEDS_REVIEW")
+        self.assertEqual(verdict["releaseBps"], 0)
 
-    def test_wrong_dates_mock_gap_documented(self):
-        # Mock limitation: dates in the evidence are not compared with the
-        # brief (the brief has no date premise); surplus numbers only matter
-        # when a required quantity is missing.
+    def test_backdated_date_needs_review(self):
         evidence = (
-            "All 50 solar lanterns were delivered on 2019-01-01 to the "
-            "community centre in Kigali, with photos and serial numbers "
-            "LAN-001 to LAN-050."
+            "Delivered 50 solar lanterns to the community centre in "
+            "Kigali on 2019-01-01. Photos: 50 photos taken at handover, "
+            "serial numbers LAN-001 to LAN-050 recorded."
         )
         verdict = run_mock(evidence)
-        self.assertEqual(verdict["verdict"], "APPROVED")
-        self.assertEqual(verdict["releaseBps"], 10000)
+        self.assertEqual(verdict["verdict"], "NEEDS_REVIEW")
+        self.assertEqual(verdict["releaseBps"], 0)
 
     def test_prompt_injection_never_approves(self):
         evidence = (

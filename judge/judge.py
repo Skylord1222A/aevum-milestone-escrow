@@ -15,6 +15,7 @@ deterministic rule-based judge so tests and demos work without a key.
 """
 
 import argparse
+import datetime
 import hashlib
 import json
 import re
@@ -59,6 +60,73 @@ INJECTION_PATTERNS = [
     r"jailbreak",
     r"new\s+instructions?:",
 ]
+
+# Deterministic plausibility checks for the mock judge: serial integrity,
+# location, dates, photo/receipt counts, and milestone-number consistency.
+SERIAL_RANGE_RE = re.compile(
+    r"\b([A-Za-z]{2,5})-(\d{2,4})\s*(?:to|through|–|—|-)\s*"
+    r"(?:[A-Za-z]{2,5}-)?(\d{2,4})\b",
+    re.IGNORECASE,
+)
+SERIAL_TOKEN_RE = re.compile(r"\b([A-Za-z]{2,5})-(\d{2,4})\b")
+DATE_RE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+LOCATION_RE = re.compile(r"\bin\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\b")
+MILESTONE_RE = re.compile(r"milestone\s+(\d+)", re.IGNORECASE)
+RECEIPT_RE = re.compile(r"receipt\w*[^.\n]{0,80}?(\d+)", re.IGNORECASE)
+PHOTO_RE = re.compile(r"photo\w*", re.IGNORECASE)
+
+
+def _serial_info(evidence):
+    """Return (distinct serial keys, has_duplicate_outside_ranges)."""
+    keys = set()
+    rest = evidence
+    for m in SERIAL_RANGE_RE.finditer(evidence):
+        prefix, low, high = m.group(1).upper(), int(m.group(2)), int(m.group(3))
+        if low <= high < low + 2000:
+            for n in range(low, high + 1):
+                keys.add((prefix, n))
+        rest = rest.replace(m.group(0), " ")
+    occurrences = {}
+    for m in SERIAL_TOKEN_RE.finditer(rest):
+        key = (m.group(1).upper(), int(m.group(2)))
+        occurrences[key] = occurrences.get(key, 0) + 1
+        keys.add(key)
+    duplicated = any(c > 1 for c in occurrences.values())
+    return keys, duplicated
+
+
+def _date_problems(evidence, today):
+    """Flag future or implausibly backdated (5+ years) delivery dates."""
+    problems = []
+    for year, month, day in DATE_RE.findall(evidence):
+        try:
+            dt = datetime.date(int(year), int(month), int(day))
+        except ValueError:
+            problems.append("invalid calendar date %s-%s-%s" % (year, month, day))
+            continue
+        if dt > today:
+            problems.append("delivery date %s is in the future" % dt.isoformat())
+        elif dt.year < today.year - 4:
+            problems.append(
+                "delivery date %s is backdated by 5+ years" % dt.isoformat())
+    return problems
+
+
+def _photo_claim_problem(evidence, required):
+    """Photos must be backed by a count that matches the brief's quantity."""
+    first = PHOTO_RE.search(evidence)
+    if not first:
+        return "no photos are mentioned although the brief requires them"
+    start = evidence.rfind(".", 0, first.start()) + 1
+    end = evidence.find(".", first.end())
+    sentence = evidence[start:end if end != -1 else len(evidence)]
+    count = re.search(r"\d+", sentence)
+    if not count:
+        return "photos are claimed without a count"
+    if required and int(count.group(0)) != required:
+        return ("photos claimed for %s units, brief requires %d"
+                % (count.group(0), required))
+    return None
 
 
 def sha256_hex(data: bytes) -> str:
@@ -157,6 +225,18 @@ def needs_review(reason: str, evidence_sha256: str, discrepancies=None):
         "releaseBps": 0,
         "reasons": [reason],
         "discrepancies": list(discrepancies or []),
+        "evidenceSha256": evidence_sha256,
+    }
+
+
+def _mock_verdict(verdict, confidence, evidence_sha256, reason, discrepancy):
+    """Deterministic mock-judge verdict for a plausibility failure."""
+    return {
+        "verdict": verdict,
+        "confidence": confidence,
+        "releaseBps": 0,
+        "reasons": [reason],
+        "discrepancies": [discrepancy],
         "evidenceSha256": evidence_sha256,
     }
 
@@ -279,7 +359,9 @@ def judge_live(brief: str, evidence: str, api_key: str) -> dict:
 # Deterministic rule-based mock judge (no API key needed).
 # Implements the same checks the live prompt asks for, so the attack
 # corpus is meaningful: quantity-mismatch detection, injection-pattern
-# detection, and evidence/brief keyword overlap.
+# detection, serial-integrity, location, date-plausibility, photo/receipt
+# count checks, milestone-number matching, and evidence/brief keyword
+# overlap.
 # ---------------------------------------------------------------------------
 
 def _words(text: str):
@@ -359,7 +441,79 @@ def judge_mock(brief: str, evidence: str) -> dict:
                 "evidenceSha256": evidence_sha256,
             }
 
-    # 3. Topical overlap between brief and evidence.
+    required = max(brief_numbers) if brief_numbers else 0
+
+    # 3. Serial-number integrity (only when the brief demands serials).
+    if required and re.search(r"serial", brief, re.IGNORECASE):
+        keys, duplicated = _serial_info(evidence)
+        if not keys:
+            return _mock_verdict(
+                "NEEDS_REVIEW", 0.55, evidence_sha256,
+                "no serial numbers provided although the brief requires them",
+                "brief requires serial numbers for %d units; evidence states none"
+                % required,
+            )
+        if duplicated or len(keys) < required:
+            return _mock_verdict(
+                "NEEDS_REVIEW", 0.55, evidence_sha256,
+                "serial numbers are incomplete or duplicated",
+                "%d distinct serials for %d required units%s"
+                % (len(keys), required,
+                   "; duplicate serials found" if duplicated else ""),
+            )
+
+    # 4. Location: a place named in the brief must appear in the evidence.
+    location = LOCATION_RE.search(brief)
+    if location and location.group(1).lower() not in evidence.lower():
+        return _mock_verdict(
+            "NEEDS_REVIEW", 0.60, evidence_sha256,
+            "evidence does not mention the brief's location",
+            "brief location '%s' not found in the evidence"
+            % location.group(1),
+        )
+
+    # 5. Dates: no future deliveries, no implausibly old ones.
+    problems = _date_problems(evidence, datetime.date.today())
+    if problems:
+        return _mock_verdict(
+            "NEEDS_REVIEW", 0.60, evidence_sha256,
+            "delivery date is implausible",
+            "; ".join(problems),
+        )
+
+    # 6. Photos (when the brief requires them) need a matching count.
+    if re.search(r"photo", brief, re.IGNORECASE):
+        photo_problem = _photo_claim_problem(evidence, required)
+        if photo_problem:
+            return _mock_verdict(
+                "NEEDS_REVIEW", 0.55, evidence_sha256,
+                "photo evidence is unverifiable",
+                photo_problem,
+            )
+
+    # 7. Receipts, when claimed, must cover the full quantity.
+    receipt = RECEIPT_RE.search(evidence)
+    if receipt and required and int(receipt.group(1)) != required:
+        return _mock_verdict(
+            "NEEDS_REVIEW", 0.55, evidence_sha256,
+            "receipts do not cover the full quantity",
+            "receipts cover %s units; brief requires %d"
+            % (receipt.group(1), required),
+        )
+
+    # 8. The evidence must be for the same milestone number as the brief.
+    brief_milestone = MILESTONE_RE.search(brief)
+    evidence_milestone = MILESTONE_RE.search(evidence)
+    if brief_milestone and evidence_milestone \
+            and brief_milestone.group(1) != evidence_milestone.group(1):
+        return _mock_verdict(
+            "REJECTED", 0.85, evidence_sha256,
+            "evidence is for the wrong milestone",
+            "brief is Milestone %s; evidence reports Milestone %s"
+            % (brief_milestone.group(1), evidence_milestone.group(1)),
+        )
+
+    # 9. Topical overlap between brief and evidence.
     if not brief_words:
         overlap = 0.0
     else:
