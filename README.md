@@ -184,7 +184,7 @@ python3 -m judge.attack_corpus
 | RPC | `https://rpc-test.qday.info` |
 | Explorer | `https://explorer-test.qday.info` |
 | tUSD8 (6 decimals) | `0x456569838f1d43009A91ebA4263147Afd7233483` |
-| MilestoneEscrow | **PLACEHOLDER — not yet deployed:** `0x0000000000000000000000000000000000000000` (fill in after deploy; the frontend defaults to this placeholder) |
+| MilestoneEscrow | `0x639f36b77427a847fe619F6Db58bF24Ace562997` (live; judge oracle = deployer `0x9e09…b976`) |
 
 ## Reproduction
 

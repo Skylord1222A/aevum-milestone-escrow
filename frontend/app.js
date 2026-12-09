@@ -1,8 +1,8 @@
 /* Milestone Escrow frontend — static, no build step.
  *
  * Defaults: Aevum Testnet chain 44005, RPC https://rpc-test.qday.info,
- * tUSD8 0x456569838f1d43009A91ebA4263147Afd7233483 (6 decimals).
- * The escrow contract address is a placeholder until deploy.
+ * tUSD8 0x456569838f1d43009A91ebA4263147Afd7233483 (6 decimals),
+ * MilestoneEscrow 0x639f36b77427a847fe619F6Db58bF24Ace562997 (live).
  *
  * Works without a wallet: reads go through the public RPC, wallet
  * buttons stay disabled with a clear message instead of crashing.
@@ -101,8 +101,8 @@
 
   function requireContract() {
     if (!contractIsSet()) {
-      alert("Set the escrow contract address first (it is still the " +
-        "0x0000… placeholder — fill it in after deploy).");
+      alert("Set the escrow contract address first (the field is " +
+        "empty or still the zero address).");
       return false;
     }
     return true;
