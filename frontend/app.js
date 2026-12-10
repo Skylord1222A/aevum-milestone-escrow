@@ -340,12 +340,17 @@
       var contract = getEscrow(getProvider());
       var c = await contract.campaigns(campaignId);
       var status = STATUS_LABELS[Number(c.status)] || ("Unknown (" + c.status + ")");
+      var unreleased = c.totalLocked - c.releasedAmount;
+      // The contract keeps no refund accumulator: once status is Refunded,
+      // the whole unreleased balance belongs to backers and nothing stays locked.
+      var refunded = Number(c.status) === 5 ? unreleased : 0n;
+      var locked = unreleased - refunded;
       box.textContent =
         "Campaign #" + campaignId + ": " + c.title + "\n" +
         "creator   : " + c.creator + "\n" +
         "brief     : " + c.milestoneBrief + "\n" +
         "goal      : " + ethers.formatUnits(c.goal, TOKEN_DECIMALS) + " tUSD8\n" +
-        "locked    : " + ethers.formatUnits(c.totalLocked - c.releasedAmount, TOKEN_DECIMALS) + " tUSD8 (remaining)\n" +
+        "locked    : " + ethers.formatUnits(locked, TOKEN_DECIMALS) + " tUSD8 (remaining)\n" +
         "released  : " + ethers.formatUnits(c.releasedAmount, TOKEN_DECIMALS) + " tUSD8\n" +
         "deadline  : " + new Date(Number(c.deadline) * 1000).toISOString() + "\n" +
         "status    : " + status + "\n" +
