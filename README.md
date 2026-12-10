@@ -189,6 +189,17 @@ python3 -m judge.attack_corpus
 | tUSD8 (6 decimals) | `0x456569838f1d43009A91ebA4263147Afd7233483` |
 | MilestoneEscrow | `0x639f36b77427a847fe619F6Db58bF24Ace562997` (live; judge oracle = deployer `0x9e09…b976`) |
 
+## Live Testnet Record (Aevum Testnet, chain 44005)
+
+- **Contract:** MilestoneEscrow `0x639f36b77427a847fe619F6Db58bF24Ace562997`
+- **Deploy tx:** `0x17d32ab7cdabebd18d3fbb102c9ad7d431731d232010d2479435e62573f18180`, block 5244669
+- **Judge oracle:** deployer `0x9e09338031393b1590D325c54690afEA9C88b976` — single-wallet testnet demo, disclosed
+- **Campaign 0 — Community solar lanterns, goal 5.0 tUSD8:** APPROVED 0.95, released 5.0, locked 0.0. Proof `judge/proof-honest.txt`, verdict `judge/verdict.json`, evidence hash `0xb42680253242248dc16c84e0a2d0d101726829ef8866cd9d358553e2bfa077d3`
+- **Campaign 1 — forged proof (40 vs 50 lanterns):** REJECTED 0.95, refunded. Proof `judge/proof-forged.txt`, verdict `judge/verdict-forged.json`
+- **Campaign 2 — vague proof:** REJECTED 0.99, refunded. Proof `judge/proof-vague.txt`, verdict `judge/verdict-vague.json`
+- **Campaign 3 — ambiguous proof:** REJECTED 0.95, refunded. Proof `judge/proof-ambiguous.txt`, verdict `judge/verdict-ambiguous.json`
+- **NEEDS_REVIEW → LockedForReview → `resolveLocked`** was NOT demonstrated live; it is mock-only in the demo video and Hardhat-proven.
+
 ## Reproduction
 
 ```bash
@@ -267,9 +278,9 @@ Built to the official Aevum starter-kit rules
   text, not the physical world. Photos/serial numbers in the proof
   are claims the judge checks for consistency with the brief; it
   cannot visit a site in Kigali.
-- **No live Gemini numbers are claimed.** The attack corpus results
-  in `SECURITY.md` are from the mock judge; live-Gemini results
-  will differ and must be re-run with `--live` before being quoted.
+- **Live Gemini numbers above are from the 4 live campaigns on
+  2026-12-09, with verdict files in `judge/`.** The attack corpus
+  results in `SECURITY.md` are from the mock judge, not live Gemini.
 
 ## Docs
 
