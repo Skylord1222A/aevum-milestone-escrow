@@ -9,6 +9,16 @@ for human review / refunds the backers.
 **Testnet only, test tokens only.** No real money, no mainnet, no
 production claims.
 
+## Links
+
+- **Live demo:** https://aevum-milestone-escrow-frontend.vercel.app/
+- **Demo video (3:01):** https://youtu.be/07MKILFWsGw
+- **GitHub:** https://github.com/Skylord1222A/aevum-milestone-escrow
+- **DoraHacks:** https://dorahacks.io/hackathon/qday/detail
+- **X post:** https://x.com/Dannyart_/status/2130818968080290085
+- **Explorer:** https://explorer-test.qday.info
+- **Contract:** `0x639f36b77427a847fe619F6Db58bF24Ace562997` (Aevum Testnet, chain 44005)
+
 ## The problem
 
 Crowdfunding milestones go undelivered and backers have no recourse.
